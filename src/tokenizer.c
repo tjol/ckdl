@@ -40,8 +40,8 @@ kdl_tokenizer* kdl_create_string_tokenizer(kdl_str doc)
         self->read_user_data = NULL;
         self->buffer = NULL;
         self->buffer_size = 0;
+        _remove_initial_bom(self);
     }
-    _remove_initial_bom(self);
     return self;
 }
 
@@ -55,13 +55,14 @@ kdl_tokenizer* kdl_create_stream_tokenizer(kdl_read_func read_func, void* user_d
         self->read_user_data = user_data;
         self->buffer = NULL;
         self->buffer_size = 0;
+        _remove_initial_bom(self);
     }
-    _remove_initial_bom(self);
     return self;
 }
 
 void kdl_destroy_tokenizer(kdl_tokenizer* tokenizer)
 {
+    if (tokenizer == NULL) return;
     if (tokenizer->buffer != NULL) {
         free(tokenizer->buffer);
     }
