@@ -106,6 +106,10 @@ kdl_parser* kdl_create_string_parser(kdl_str doc, kdl_parse_option opt)
     if (self != NULL) {
         _init_kdl_parser(self, opt);
         self->tokenizer = kdl_create_string_tokenizer(doc);
+        if (self->tokenizer == NULL) {
+            kdl_destroy_parser(self);
+            return NULL;
+        }
         kdl_tokenizer_set_character_set(self->tokenizer, _default_character_set(self->opt));
     }
     return self;
@@ -117,6 +121,10 @@ kdl_parser* kdl_create_stream_parser(kdl_read_func read_func, void* user_data, k
     if (self != NULL) {
         _init_kdl_parser(self, opt);
         self->tokenizer = kdl_create_stream_tokenizer(read_func, user_data);
+        if (self->tokenizer == NULL) {
+            kdl_destroy_parser(self);
+            return NULL;
+        }
         kdl_tokenizer_set_character_set(self->tokenizer, _default_character_set(self->opt));
     }
     return self;
@@ -124,6 +132,7 @@ kdl_parser* kdl_create_stream_parser(kdl_read_func read_func, void* user_data, k
 
 void kdl_destroy_parser(kdl_parser* self)
 {
+    if (self == NULL) return;
     kdl_destroy_tokenizer(self->tokenizer);
     kdl_free_string(&self->tmp_string_type);
     kdl_free_string(&self->tmp_string_key);
